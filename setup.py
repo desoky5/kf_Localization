@@ -31,6 +31,7 @@ setup(
         'console_scripts': [
             'ekf_odom_imu = kf_localization.ekf_odom_imu:main',
             'kf_1d_laser = kf_localization.kf_1d_laser:main',
+            'kf_1d_plot = kf_localization.kf_1d_plot:main',
         ],
     },
 )

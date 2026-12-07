@@ -13,7 +13,9 @@ cd ~/ros2_ws && colcon build --symlink-install --packages-select kf_localization
 ros2 launch kf_localization ekf_odom_imu.launch.py          # plot:=false gui:=false
 
 # Part B: 1-D laser KF  (drive straight forward only, yaw must stay ~0)
-ros2 launch kf_localization kf_1d_laser.launch.py           # opens rqt_plot
+ros2 launch kf_localization kf_1d_laser.launch.py           # opens the full-run plot
+#   close the plot window (or Ctrl-C) -> PNG + CSV saved to ~/kf_plots/
+#   options: plot:=false  rqt_plot:=true  gui:=false
 
 # second terminal, either part
 export TURTLEBOT3_MODEL=burger && ros2 run turtlebot3_teleop teleop_keyboard

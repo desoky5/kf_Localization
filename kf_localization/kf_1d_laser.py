@@ -17,7 +17,8 @@ Differences from the slide code (and why):
     not the 1.9 m of the older ROS 1 world on the slide.
 
 Publishes /filtered_pos (Float64MultiArray):
-  data[0] = KF estimate, data[1] = laser-only x, data[2] = raw odom x, data[3] = sigma
+  data[0] = KF estimate, data[1] = laser-only x, data[2] = raw odom x, data[3] = sigma,
+  data[4] = sim time [s] of the /odom or /scan message that produced this sample
 """
 import math
 
@@ -81,7 +82,7 @@ class Kf1dLaser(Node):
 
         self.x = self.A @ self.x + u              # B = 1
         self.P = self.A @ self.P @ self.A.T + self.Q
-        self.publish()
+        self.publish(msg.header.stamp)
 
     # ---------- UPDATE: laser ----------
     def laser_ray_received(self, msg):
@@ -105,12 +106,12 @@ class Kf1dLaser(Node):
         self.x = self.x + K @ (z - self.C @ self.x)
         I_KC = np.eye(1) - K @ self.C
         self.P = I_KC @ self.P @ I_KC.T + K @ self.R @ K.T   # Joseph form
-        self.publish()
+        self.publish(msg.header.stamp)
 
-    def publish(self):
+    def publish(self, stamp):
         out = Float64MultiArray()
         out.data = [float(self.x[0, 0]), self.laser_x, float(self.odom_x),
-                    float(math.sqrt(self.P[0, 0]))]
+                    float(math.sqrt(self.P[0, 0])), stamp.sec + stamp.nanosec * 1e-9]
         self.pub.publish(out)
 
 
